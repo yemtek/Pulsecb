@@ -624,6 +624,75 @@ export const AdminDashboard: React.FC = () => {
                     </div>
                   </div>
 
+                  {/* PWA App Name & Home Screen Identity */}
+                  <div className="rounded-2xl bg-[#0C1210] border border-[#1F2925] p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-[#F1F5F3]">
+                          PWA Installed App Name
+                        </p>
+                        <p className="text-[11px] text-[#7E9088]">
+                          Displayed in the browser install dialog and under the mobile home screen icon.
+                        </p>
+                      </div>
+                      <div className="flex flex-col items-center gap-1 shrink-0 px-2">
+                        <BrandLogo size="sm" enableAdminHold={false} previewUrl={settingsForm.logoUrl} />
+                        <span className="text-[10px] font-medium text-[#C8D4CE] max-w-[68px] truncate">
+                          {settingsForm.pwaShortName || settingsForm.appName}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label className="block text-[11px] font-medium text-[#A9B9B2]">
+                          PWA Full Name
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={settingsForm.pwaAppName}
+                          onChange={(e) =>
+                            setSettingsForm({ ...settingsForm, pwaAppName: e.target.value })
+                          }
+                          placeholder="NairaPulse — Rewards & Cashback"
+                          className="w-full min-h-[42px] px-3 rounded-xl bg-[#111715] border border-[#1F2925] focus:border-[#00D084] focus:outline-none text-xs text-[#F1F5F3]"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between">
+                          <label className="block text-[11px] font-medium text-[#A9B9B2]">
+                            Home Screen Short Name
+                          </label>
+                          <span
+                            className={`font-mono text-[10px] tabular-nums ${
+                              settingsForm.pwaShortName.length <= 12
+                                ? 'text-[#00D084]'
+                                : 'text-[#F59E0B]'
+                            }`}
+                          >
+                            {settingsForm.pwaShortName.length}/12
+                          </span>
+                        </div>
+                        <input
+                          type="text"
+                          maxLength={12}
+                          required
+                          value={settingsForm.pwaShortName}
+                          onChange={(e) =>
+                            setSettingsForm({
+                              ...settingsForm,
+                              pwaShortName: e.target.value.slice(0, 12),
+                            })
+                          }
+                          placeholder="NairaPulse"
+                          className="w-full min-h-[42px] px-3 rounded-xl bg-[#111715] border border-[#1F2925] focus:border-[#00D084] focus:outline-none text-xs text-[#F1F5F3]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div className="space-y-1.5">
                       <label className="block text-xs font-medium text-[#A9B9B2]">
@@ -1045,6 +1114,44 @@ export const AdminDashboard: React.FC = () => {
                         }`}
                       />
                     </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-medium text-[#A9B9B2]">
+                        PWA Full App Name
+                      </label>
+                      <input
+                        type="text"
+                        value={settingsForm.pwaAppName}
+                        onChange={(e) =>
+                          setSettingsForm({ ...settingsForm, pwaAppName: e.target.value })
+                        }
+                        className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0C1210] border border-[#1F2925] focus:border-[#00D084] focus:outline-none text-xs text-[#F1F5F3]"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <label className="block text-xs font-medium text-[#A9B9B2]">
+                          PWA Home Screen Name
+                        </label>
+                        <span className="font-mono text-[10px] text-[#00D084] tabular-nums">
+                          {settingsForm.pwaShortName.length}/12
+                        </span>
+                      </div>
+                      <input
+                        type="text"
+                        maxLength={12}
+                        value={settingsForm.pwaShortName}
+                        onChange={(e) =>
+                          setSettingsForm({
+                            ...settingsForm,
+                            pwaShortName: e.target.value.slice(0, 12),
+                          })
+                        }
+                        className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0C1210] border border-[#1F2925] focus:border-[#00D084] focus:outline-none text-xs text-[#F1F5F3]"
+                      />
+                    </div>
                   </div>
 
                   <div className="space-y-1.5">

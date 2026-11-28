@@ -124,7 +124,7 @@ export const SequentialPopups: React.FC<SequentialPopupsProps> = ({
       if (outcome === 'accepted') {
         showToast({
           type: 'success',
-          title: `${settings.appName} Installed`,
+          title: `${settings.pwaShortName || settings.appName} Installed`,
           description: 'Launch directly from your home screen anytime.',
         });
         handleCloseInstall(wasManualTrigger);
@@ -191,10 +191,10 @@ export const SequentialPopups: React.FC<SequentialPopupsProps> = ({
                       id="pwa-install-title"
                       className="text-base font-bold text-[#F1F5F3] leading-snug"
                     >
-                      {settings.installPopupTitle || `Install ${settings.appName} App`}
+                      {settings.installPopupTitle || `Install ${settings.pwaAppName || settings.appName}`}
                     </h3>
                     <p className="text-xs text-[#8B9D95] mt-0.5 truncate">
-                      {settings.officialDomain || settings.appName}
+                      {settings.pwaShortName || settings.appName} · {settings.officialDomain || 'Official App'}
                     </p>
                   </div>
                 </div>

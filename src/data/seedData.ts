@@ -21,6 +21,8 @@ export const NIGERIAN_BANKS: string[] = [
 export const DEFAULT_SETTINGS: AppSettings = {
   appName: 'NairaPulse',
   appSubtitle: 'Rewards & Cashback',
+  pwaAppName: 'NairaPulse — Rewards & Cashback',
+  pwaShortName: 'NairaPulse',
   logoUrl: '',
   officialDomain: 'www.nairapulse.com',
   licenseBadgeText: 'Verified & Licensed by CBN',

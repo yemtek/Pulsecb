@@ -1,6 +1,8 @@
 export interface AppSettings {
   appName: string;
   appSubtitle: string;
+  pwaAppName: string;
+  pwaShortName: string;
   logoUrl: string;
   officialDomain: string;
   licenseBadgeText: string;

@@ -180,23 +180,147 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, []);
 
-  // Keep document title & favicon synchronized with Admin-configured branding
+  // Keep document title, favicon, iOS meta tags, and dynamic PWA Web App Manifest synchronized
   useEffect(() => {
+    const appName = db.settings.appName || 'NairaPulse';
+    const appSubtitle = db.settings.appSubtitle || 'Rewards & Cashback';
+    const pwaFullName = db.settings.pwaAppName?.trim() || `${appName} — ${appSubtitle}`;
+    const pwaShortName = (db.settings.pwaShortName?.trim() || appName).slice(0, 12);
+
     document.title =
       route === 'admin'
-        ? `${db.settings.appName} — Admin Control Panel`
-        : `${db.settings.appName} — ${db.settings.appSubtitle || 'Rewards & Cashback'}`;
+        ? `${appName} — Admin Control Panel`
+        : `${appName} — ${appSubtitle}`;
 
-    if (db.settings.logoUrl) {
-      let link = document.querySelector<HTMLLinkElement>("link[rel='icon']");
-      if (!link) {
-        link = document.createElement('link');
-        link.rel = 'icon';
-        document.head.appendChild(link);
+    // Sync iOS & general web app title meta tags
+    const setMetaContent = (name: string, content: string) => {
+      let meta = document.querySelector<HTMLMetaElement>(`meta[name='${name}']`);
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.name = name;
+        document.head.appendChild(meta);
       }
-      link.href = db.settings.logoUrl;
+      meta.content = content;
+    };
+    setMetaContent('apple-mobile-web-app-title', pwaShortName);
+    setMetaContent('application-name', pwaShortName);
+
+    // Sync favicon & apple-touch-icon (or restore defaults when cleared)
+    let iconLink = document.querySelector<HTMLLinkElement>("link[rel='icon']");
+    if (!iconLink) {
+      iconLink = document.createElement('link');
+      iconLink.rel = 'icon';
+      document.head.appendChild(iconLink);
     }
-  }, [db.settings.appName, db.settings.appSubtitle, db.settings.logoUrl, route]);
+    iconLink.href = db.settings.logoUrl || '/icon.svg';
+
+    let appleLink = document.querySelector<HTMLLinkElement>("link[rel='apple-touch-icon']");
+    if (!appleLink) {
+      appleLink = document.createElement('link');
+      appleLink.rel = 'apple-touch-icon';
+      document.head.appendChild(appleLink);
+    }
+    appleLink.href = db.settings.logoUrl || '/apple-touch-icon.png';
+
+    // Dynamically update <link rel="manifest"> when PWA name or logo is customized from defaults
+    const isCustomized =
+      pwaFullName !== DEFAULT_SETTINGS.pwaAppName ||
+      pwaShortName !== DEFAULT_SETTINGS.pwaShortName ||
+      Boolean(db.settings.logoUrl);
+
+    if (!isCustomized) {
+      const existingManifest = document.querySelector<HTMLLinkElement>("link[rel='manifest']");
+      if (existingManifest && existingManifest.href.startsWith('blob:')) {
+        existingManifest.crossOrigin = 'use-credentials';
+        existingManifest.href = '/manifest.webmanifest';
+      }
+      return;
+    }
+
+    const origin = window.location.origin;
+    const customIcons = db.settings.logoUrl
+      ? [
+          {
+            src: db.settings.logoUrl.startsWith('http') || db.settings.logoUrl.startsWith('data:')
+              ? db.settings.logoUrl
+              : `${origin}${db.settings.logoUrl.startsWith('/') ? '' : '/'}${db.settings.logoUrl}`,
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: `${origin}/pwa-192x192.png`,
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: `${origin}/pwa-maskable-512x512.png`,
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ]
+      : [
+          {
+            src: `${origin}/pwa-192x192.png`,
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: `${origin}/pwa-512x512.png`,
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: `${origin}/pwa-maskable-512x512.png`,
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ];
+
+    const dynamicManifest = {
+      id: `${origin}/`,
+      name: pwaFullName,
+      short_name: pwaShortName,
+      description: db.settings.heroSubtext || 'Rewards & Cashback Wallet',
+      start_url: `${origin}/`,
+      scope: `${origin}/`,
+      display: 'standalone',
+      orientation: 'portrait-primary',
+      theme_color: '#090D0C',
+      background_color: '#090D0C',
+      icons: customIcons,
+    };
+
+    const blob = new Blob([JSON.stringify(dynamicManifest)], {
+      type: 'application/manifest+json',
+    });
+    const manifestBlobUrl = URL.createObjectURL(blob);
+
+    let manifestLink = document.querySelector<HTMLLinkElement>("link[rel='manifest']");
+    if (!manifestLink) {
+      manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      document.head.appendChild(manifestLink);
+    }
+    manifestLink.href = manifestBlobUrl;
+
+    return () => {
+      URL.revokeObjectURL(manifestBlobUrl);
+    };
+  }, [
+    db.settings.appName,
+    db.settings.appSubtitle,
+    db.settings.pwaAppName,
+    db.settings.pwaShortName,
+    db.settings.heroSubtext,
+    db.settings.logoUrl,
+    route,
+  ]);
 
   const navigateTo = useCallback((next: AppRoute) => {
     setRoute(next);
