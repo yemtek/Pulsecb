@@ -1,0 +1,6 @@
+{
+  "name": "NairaPulse",
+  "description": "Mobile-first dark-mode fintech cashback, rewards wallet, and real-time Admin Control Panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
